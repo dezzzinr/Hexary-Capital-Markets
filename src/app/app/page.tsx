@@ -839,7 +839,7 @@ function HomePageInner() {
     if (!requireRealAccount()) return;
     if (withdrawalSubmitting) return;
     const rawAmount = withdrawalAmount.trim();
-    if (!/^\d+(\.\d{1,2})?$/.test(rawAmount) || usdOf(Number(rawAmount)) < 1 || usdOf(Number(rawAmount)) > 10000000) return notify(`Enter at least ${money(inMyCurrency(1))} with up to two decimal places.`, true);
+    if (!/^\d+(\.\d{1,2})?$/.test(rawAmount) || usdOf(Number(rawAmount)) < 1 || usdOf(Number(rawAmount)) > 10000000) return notify(`Enter at least ${inMyCurrency(1)} with up to two decimal places.`, true);
     const amount = Number(rawAmount);
     // The field holds the user's own currency but cashBalance is the USD
     // ledger, so compare like with like - otherwise a NGN user was told they
