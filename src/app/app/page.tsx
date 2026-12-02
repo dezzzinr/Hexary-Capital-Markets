@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Activity, AlertTriangle, ArrowDownLeft, ArrowDownRight, ArrowLeftRight, ArrowRight, ArrowUpRight, Bell, BellRing, Bot, CalendarDays, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Clock3, Copy, CreditCard, Download, Eye, EyeOff, FileText, Gift, Globe, Hourglass, History, LayoutDashboard, LockKeyhole, LogOut, Mail, Menu, MoreHorizontal, Paperclip, Plus, RefreshCw, Search, Settings2, ShieldCheck, Signal, SlidersHorizontal, Sparkles, Star, Moon, Sun, Target, Trash2, TrendingDown, TrendingUp, UploadCloud, UserRound, UsersRound, Wallet, WandSparkles, X, XCircle, Zap } from "lucide-react";
 import { assets as catalogAssets, getAsset as getCatalogAsset, type Asset, type Candle, type ChartPoint, type ChartPeriod, type MarketSnapshot } from "@/lib/market";
 import { formatMoney, formatMarketPrice, formatCompactMoney, formatUsdAmount, formatInCurrency, currencySymbol } from "@/lib/currency";
@@ -79,6 +80,7 @@ export default function HomePage() {
 }
 
 function HomePageInner() {
+  const router = useRouter();
   const { t, language, setLanguage, translating } = useLanguage();
   const { theme, toggleTheme } = useTheme();
   const confirm = useConfirm();
@@ -91,6 +93,7 @@ function HomePageInner() {
   const currency = data.fx?.currency ?? data.user.currency ?? "USD";
   const fxRate = data.fx?.rate ?? 1;
   const money = (value: number, digits = 2) => formatMoney(value, currency, fxRate, digits);
+  const assetAmount = (value: number) => Number.isFinite(value) ? new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value * fxRate) : "—";
   const marketPrice = (value: number) => formatMarketPrice(value, currency, fxRate);
   const compactMoney = (value: number) => formatCompactMoney(value, currency, fxRate);
   // For thresholds defined in USD (minimum margin, minimum order value): shows
@@ -1094,14 +1097,15 @@ function HomePageInner() {
           </div>;
         })()}
         <div className="total-balance-card">
-          <div className="total-balance-decor"/>
-          <div className="total-balance-top">
-            <span className="total-balance-icon"><Wallet size={20}/></span>
-            <button aria-label={hideBalance ? t("Show balance") : t("Hide balance")} title={hideBalance ? t("Show balance") : t("Hide balance")} className="total-balance-eye" onClick={() => setHideBalance(!hideBalance)}>{hideBalance ? <EyeOff size={17}/> : <Eye size={17}/>}</button>
+          <div className="total-balance-decor" aria-hidden="true"/>
+          <div className="total-assets-heading">
+            <span className="total-balance-label">{t("Total Assets")}</span>
+            <button aria-label={hideBalance ? t("Show balance") : t("Hide balance")} title={hideBalance ? t("Show balance") : t("Hide balance")} className="total-balance-eye" onClick={() => setHideBalance(!hideBalance)}>{hideBalance ? <EyeOff size={24}/> : <Eye size={24}/>}</button>
           </div>
-          <span className="total-balance-label">{t("Total balance")}</span>
-          <strong className="total-balance-value">{hideBalance ? "••••••" : money(totalBalance)}</strong>
-          <span className="total-balance-sub">{t("Cash, invested assets, and profits")}</span>
+          <div className="total-assets-value-row">
+            <strong className="total-balance-value">{hideBalance ? "••••••" : assetAmount(totalBalance)}</strong>
+            <button className="total-assets-currency" onClick={() => go("Profile")} title={t("Change display currency in profile settings")}>{currency}<ChevronDown size={20} fill="currentColor"/></button>
+          </div>
         </div>
         <div className="stats-grid">
           {card(Activity, "Portfolio value", money(portfolioValue), <span>{data.holdings.length} assets held</span>, "purple")}
@@ -1527,6 +1531,6 @@ function HomePageInner() {
     {authMode==="login" && <div className="modal-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setAuthMode(null);}}><div className="auth-modal"><button className="modal-close" onClick={()=>setAuthMode(null)} aria-label="Close"><X size={20}/></button><div className="modal-brand"><div className="brand-icon"><HexaryMark size={24}/></div><span className="brand-wordmark"><strong>Hexary</strong><small>Capital Markets</small></span></div><h2>{t("Welcome back")}</h2><p>{t("Sign in to pick up right where you left off.")}</p><form onSubmit={authenticate}><label className="input-label">{t("Email or username")}</label><input className="text-input" placeholder="you@example.com or username" value={authIdentifier} onChange={e=>setAuthIdentifier(e.target.value)} required/><label className="input-label">{t("Password")}</label><input className="text-input" type="password" placeholder="At least 8 characters" value={authPassword} onChange={e=>setAuthPassword(e.target.value)} required/><div className="modal-forgot"><button type="button" onClick={()=>{setAuthMode(null);setForgotPasswordOpen(true);}}>{t("Forgot password?")}</button></div><button className="primary-btn full-btn" disabled={loading}>{loading?t("Please wait..."):t("Sign in")}<ArrowRight size={17}/></button></form><div className="modal-switch">{t("New to Hexary Capital Markets?")} <button onClick={()=>setAuthMode("register")}>{t("Create account")}</button></div><div className="modal-security"><LockKeyhole size={14}/> {t("Your account is secured with encrypted credentials")}</div></div></div>}
     {authMode==="register" && <RegisterModal onClose={()=>setAuthMode(null)} onSwitchToLogin={()=>setAuthMode("login")} onRegistered={handleRegistered}/>}
     {forgotPasswordOpen && <ForgotPasswordModal onClose={()=>setForgotPasswordOpen(false)} onSwitchToLogin={()=>{setForgotPasswordOpen(false);setAuthMode("login");}}/>}
-    {demoGateOpen && <div className="modal-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setDemoGateOpen(false);}}><div className="demo-gate-modal"><button className="modal-close" onClick={()=>setDemoGateOpen(false)} aria-label="Close"><X size={20}/></button><div className="demo-gate-icon"><UserRound size={24}/></div><h2>{t("Create a free account to continue")}</h2><p>{t("Your demo trades, deposits, and subscriptions won't be saved until you create a free account.")}</p><div className="demo-gate-actions"><button className="primary-btn" onClick={() => { setDemoGateOpen(false); setAuthMode("register"); }}>{t("Sign up free")} <ArrowRight size={16}/></button><button className="outline-btn" onClick={() => { setDemoGateOpen(false); setAuthMode("login"); }}>{t("Sign in")}</button><button className="outline-btn" onClick={() => setDemoGateOpen(false)}>{t("Keep exploring")}</button></div></div></div>}
+    {demoGateOpen && <div className="modal-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setDemoGateOpen(false);}}><div className="demo-gate-modal"><button className="modal-close" onClick={()=>setDemoGateOpen(false)} aria-label="Close"><X size={20}/></button><div className="demo-gate-icon"><UserRound size={24}/></div><h2>{t("Create a free account to continue")}</h2><p>{t("Your demo trades, deposits, and subscriptions won't be saved until you create a free account.")}</p><div className="demo-gate-actions"><button className="primary-btn" onClick={() => { setDemoGateOpen(false); router.push("/sign-up"); }}>{t("Sign up free")} <ArrowRight size={16}/></button><button className="outline-btn" onClick={() => { setDemoGateOpen(false); router.push("/sign-in"); }}>{t("Sign in")}</button><button className="outline-btn" onClick={() => setDemoGateOpen(false)}>{t("Keep exploring")}</button></div></div></div>}
   </div>;
 }

@@ -10,9 +10,10 @@ type Props = {
   onClose: () => void;
   onSwitchToLogin: () => void;
   onRegistered: () => void | Promise<void>;
+  standalone?: boolean;
 };
 
-export default function RegisterModal({ onClose, onSwitchToLogin, onRegistered }: Props) {
+export default function RegisterModal({ onClose, onSwitchToLogin, onRegistered, standalone = false }: Props) {
   const { t } = useLanguage();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -82,9 +83,9 @@ export default function RegisterModal({ onClose, onSwitchToLogin, onRegistered }
   };
 
   return (
-    <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="register-modal">
-        <button className="modal-close" onClick={onClose} aria-label="Close"><X size={20} /></button>
+    <div className={standalone ? "auth-route-register" : "modal-overlay"} onMouseDown={standalone ? undefined : (e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className={`register-modal${standalone ? " register-page-form" : ""}`}>
+        {!standalone && <button className="modal-close" onClick={onClose} aria-label="Close"><X size={20} /></button>}
         <div className="modal-brand"><div className="brand-icon"><HexaryMark size={22}/></div>{t("Create your account")}</div>
         <h2>{t("Join Hexary Capital Markets")}</h2>
         <p>{t("Your trading journey starts here. Just the basics for now — you can add your photo, username, date of birth, and more anytime from your Profile page.")}</p>

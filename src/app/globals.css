@@ -376,3 +376,67 @@ body{font-family:Inter,"SF Pro Display",ui-sans-serif,-apple-system,BlinkMacSyst
 .brand-wordmark small{font-size:8px;font-weight:760;letter-spacing:.7px;color:var(--muted);text-transform:uppercase;white-space:nowrap}
 .modal-brand .brand-wordmark strong{font-size:15px}
 .modal-brand .brand-wordmark small{font-size:8px}
+
+.auth-route{--ink:#f3f3f2;--muted:#9b9da2;--line:#32343a;--surface:#191b20;--surface-soft:#24262c;min-height:100dvh;padding:0 28px 30px;background:radial-gradient(ellipse at 50% -12%,#f7a60012,transparent 43%),#101216;color:#f3f3f2}
+.auth-route-header{height:78px;max-width:1120px;margin:auto;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}
+.auth-route-header>div{display:flex;align-items:center;gap:22px}
+.auth-route-brand{display:inline-flex;align-items:center;gap:10px;color:#f3f3f2}
+.auth-route-brand .brand-icon{background:#f7a600;color:#17191f;border-radius:6px;box-shadow:none}
+.auth-route-brand>span:last-child{display:flex;flex-direction:column;gap:3px}
+.auth-route-brand strong{font-size:17px;line-height:1;font-weight:820;letter-spacing:-.5px}
+.auth-route-brand small{font-size:8px;letter-spacing:1px;color:#b8b9bd;font-weight:740}
+.auth-route-back{color:#c3c5c8;font-size:12px}
+.auth-route-back:hover,.auth-route-foot a:hover{color:#f7a600}
+.auth-route-card{width:min(100%,440px);margin:clamp(48px,10vh,100px) auto 0;padding:34px 36px 28px;border:1px solid #303238;border-radius:7px;background:linear-gradient(150deg,#1b1d22,#17191d);box-shadow:0 24px 70px #0005}
+.auth-route-kicker{display:flex;align-items:center;gap:7px;color:#f7a600;font-size:9px;font-weight:800;letter-spacing:1.1px}
+.auth-route-card h1{margin:24px 0 8px;font-size:28px;line-height:1.15;letter-spacing:-.8px}
+.auth-route-intro{margin:0 0 25px;color:#a4a6aa;font-size:12px;line-height:1.65}
+.auth-route-form .input-label{margin-top:16px;color:#b8bac0}
+.auth-route .text-input{height:46px;background:#111317;border-color:#34363c;color:#f2f2f0;border-radius:5px}
+.auth-route .text-input:focus{border-color:#b98012;box-shadow:0 0 0 3px #f7a60018}
+.auth-route-form .primary-btn{height:47px;margin-top:20px;background:#f7a600;border-color:#f7a600;color:#17191f;border-radius:5px}
+.auth-route-form .primary-btn:hover:not(:disabled){background:#ffb727;border-color:#ffb727}
+.auth-route-text-button{border:0;background:transparent;color:#f7b21b;padding:0;font-size:11px;font-weight:700}
+.auth-route-forgot{display:block;margin:12px 0 0 auto}
+.auth-route-switch{text-align:center;margin-top:23px;color:#a4a6aa;font-size:11px}
+.auth-route-switch a{margin-left:3px;color:#f7b21b;font-weight:750}
+.auth-route-success{padding:15px;border:1px solid #3e3829;background:#211e18;border-radius:5px}
+.auth-route-success strong{font-size:14px}
+.auth-route-success p{color:#b1b2b4;font-size:12px;line-height:1.6}
+.auth-route .modal-security{border-color:#303238;color:#919398}
+.auth-route-foot{display:flex;align-items:center;justify-content:center;gap:6px;margin:25px auto 0;color:#909297;font-size:11px}
+.auth-route-foot a{color:#d8d8d6}
+.auth-route-register{max-width:820px;margin:27px auto 0}
+.auth-route-register .register-page-form{width:100%;max-width:820px;max-height:none;overflow:visible;padding:30px 34px;background:linear-gradient(150deg,#1b1d22,#17191d);border:1px solid #303238;border-radius:7px;box-shadow:0 24px 70px #0005}
+.auth-route-register .register-page-form .modal-brand{color:#f3f3f2}
+.auth-route-register .register-page-form h2{margin-top:20px;color:#f3f3f2}
+.auth-route-register .register-page-form>p{color:#a4a6aa}
+.auth-route-register .register-page-form .form-section{background:transparent}
+.auth-route-register .register-page-form .text-input{background:#111317;border-color:#34363c;color:#f2f2f0}
+.auth-route-register .register-page-form .select-wrap{background:#111317;border-color:#34363c;color:#f2f2f0}
+.auth-route-register .register-page-form .select-wrap select{color:#f2f2f0}
+.auth-route-register .register-page-form .checkbox-row{color:#b8bac0}
+.auth-route-register .register-page-form .primary-btn{background:#f7a600;border-color:#f7a600;color:#17191f;border-radius:5px}
+.auth-route-register .register-page-form .modal-switch{color:#a4a6aa}
+.auth-route-register .register-page-form .modal-switch button{color:#f7b21b}
+.auth-route-register .register-page-form .modal-security{border-color:#303238;color:#919398}
+@media(max-width:600px){.auth-route{padding:0 15px 24px}.auth-route-header{height:66px}.auth-route-header>div{gap:12px}.auth-route-back{font-size:10px}.auth-route-preferences{transform:scale(.9);transform-origin:right center}.auth-route-card{margin-top:48px;padding:27px 21px 23px}.auth-route-card h1{font-size:25px}.auth-route-register{margin-top:18px}.auth-route-register .register-page-form{padding:24px 18px}.auth-route-foot{font-size:10px}}
+
+/* Total assets summary remains unboxed and clear in either theme. */
+.total-balance-card{min-height:0;display:flex;flex-direction:column;justify-content:center;gap:0;position:relative;overflow:hidden;padding:18px 0;margin-bottom:19px;border:0;border-radius:0;background:transparent;background-image:none;color:var(--ink);box-shadow:none}
+.total-balance-decor{display:none}
+.total-assets-heading,.total-assets-value-row{position:relative;z-index:1;display:flex;align-items:center}
+.total-assets-heading{gap:12px}
+.total-balance-label{display:block;margin:0;color:var(--muted);font-size:20px;line-height:1.2;font-weight:450;letter-spacing:.1px}
+.total-balance-eye{width:32px;height:32px;background:transparent;color:var(--muted);border:0;border-radius:50%;display:grid;place-items:center;padding:0}
+.total-balance-eye:hover{background:var(--surface-soft);color:var(--ink)}
+.total-assets-value-row{gap:14px;margin-top:12px}
+.total-balance-value{display:block;margin:0;color:var(--ink);font-size:56px;line-height:1.14;font-weight:650;letter-spacing:-2px;white-space:nowrap}
+.total-assets-currency{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:0;background:transparent;color:var(--muted);padding:4px 0;font-size:20px;font-weight:450;white-space:nowrap}
+.total-assets-currency:hover{color:var(--ink)}
+@media(max-width:700px){.total-balance-card{padding:16px 0}.total-balance-label{font-size:17px}.total-balance-value{font-size:clamp(38px,11vw,52px)}.total-assets-currency{font-size:16px}}
+@media(max-width:390px){.total-balance-value{font-size:clamp(35px,11vw,44px)}.total-assets-value-row{gap:9px}}
+
+@media(max-width:860px){.auth-route-register{width:100%;max-width:640px}.auth-route-register .register-page-form{max-width:100%;padding:26px 24px}.auth-route-register .form-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.auth-route{padding:0 14px 22px}.auth-route-header{min-height:62px;height:auto;padding:10px 0;gap:8px}.auth-route-header>div{gap:9px}.auth-route-brand{gap:7px}.auth-route-brand strong{font-size:15px}.auth-route-brand small{font-size:7px}.auth-route-back{font-size:9px;white-space:nowrap}.auth-route-preferences{transform:scale(.82);transform-origin:right center}.auth-route-card{width:100%;margin-top:30px;padding:24px 18px 20px}.auth-route-card h1{font-size:23px}.auth-route-intro{font-size:11px;margin-bottom:20px}.auth-route-form .text-input{height:45px;font-size:16px}.auth-route-register{margin:14px auto 0}.auth-route-register .register-page-form{padding:22px 17px}.auth-route-register .register-page-form h2{font-size:21px}.auth-route-register .register-page-form>p{font-size:11px}.auth-route-register .form-grid{gap:9px}.auth-route-register .form-field{min-width:0}.auth-route-register .input-label{margin-top:12px}.auth-route-register .text-input,.auth-route-register .select-wrap{height:45px;font-size:16px}.auth-route-register .form-hint{font-size:10px;line-height:1.45}.auth-route-register .register-checkboxes{gap:10px}.auth-route-register .checkbox-row{align-items:flex-start;line-height:1.45}.auth-route-register .checkbox-row input{margin-top:2px;flex:none}.auth-route-register .primary-btn{min-height:45px}.auth-route-foot{margin-top:18px;font-size:10px}}
+@media(max-width:430px){.auth-route{padding-right:10px;padding-left:10px}.auth-route-header{flex-wrap:wrap}.auth-route-header>div{margin-left:auto}.auth-route-card{margin-top:22px;padding:21px 15px 18px}.auth-route-register .register-page-form{padding:19px 14px}.auth-route-brand strong{font-size:14px}}
