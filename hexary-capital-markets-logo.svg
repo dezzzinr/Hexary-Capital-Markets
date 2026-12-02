@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="280" viewBox="0 0 1200 280" fill="none">
+  <title>Hexary Capital Markets</title>
+  <rect x="30" y="30" width="220" height="220" rx="36" fill="#202228"/>
+  <svg x="84" y="84" width="112" height="112" viewBox="0 0 36 36">
+    <path d="M18 3.25 30.75 10.6v14.8L18 32.75 5.25 25.4V10.6L18 3.25Z" stroke="#F7A600" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M12.25 12.25v11.5m11.5-11.5v11.5M12.25 18h11.5" stroke="#F7A600" stroke-width="2.7" stroke-linecap="round"/>
+  </svg>
+  <text x="300" y="160" fill="#F5F5F3" font-family="Inter, Arial, sans-serif" font-size="112" font-weight="750" letter-spacing="-5">Hexary</text>
+  <text x="306" y="218" fill="#B8B9BD" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="700" letter-spacing="8">CAPITAL MARKETS</text>
+</svg>
