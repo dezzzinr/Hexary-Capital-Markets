@@ -6,9 +6,9 @@ import { getUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-// Public (signed-in) roster of active copy traders, with a live "active
-// subscribers" count and the viewer's own active subscription (if any)
-// merged in so the UI can show "Subscribed · 3d left" vs. a subscribe button.
+// Public (signed-in) roster of active copy traders, with each profile's
+// admin-labeled display figure and the viewer's own active subscription (if
+// any) merged in so the UI can show "Subscribed · 3d left" vs. a subscribe button.
 export async function GET(request: NextRequest) {
   try {
     const user = await getUser(request);
@@ -18,8 +18,6 @@ export async function GET(request: NextRequest) {
     const now = new Date();
     const activeSubs = await db.select().from(copySubscriptions).where(gt(copySubscriptions.expiresAt, now));
 
-    const followerCounts = new Map<string, number>();
-    for (const sub of activeSubs) followerCounts.set(sub.traderId, (followerCounts.get(sub.traderId) ?? 0) + 1);
     const mySubByTrader = new Map(activeSubs.filter((s) => s.userId === user.id).map((s) => [s.traderId, s]));
 
     const result = traders.map((t) => {
@@ -38,9 +36,9 @@ export async function GET(request: NextRequest) {
         subscriptionAmount: t.subscriptionAmount,
         subscriptionDurationDays: t.subscriptionDurationDays,
         rating: t.rating,
+        displaySubscriberCount: t.displaySubscriberCount,
         country: t.country,
         photoUrl: t.photoUrl,
-        activeSubscribers: followerCounts.get(t.id) ?? 0,
         mySubscription: mine ? { expiresAt: mine.expiresAt, amount: mine.amount } : null,
       };
     });

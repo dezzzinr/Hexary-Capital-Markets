@@ -29,8 +29,8 @@ type WithdrawalRequestRow = {
   userId: string; userName: string; userEmail: string | null;
 };
 type DepositAccountRow = { id: string; method: string; label: string; instructions: string; isActive: boolean; createdAt: string; updatedAt: string };
-type CopyTraderRow = { id: string; name: string; handle: string; avatarInitials: string; avatarColor: string; focus: string; bio: string; riskLevel: string; returnPercent: string; winRate: string; subscriptionAmount: string; subscriptionDurationDays: number; rating: string; country: string; photoUrl: string | null; isActive: boolean; activeSubscribers: number; createdAt: string };
-type BotProductRow = { id: string; name: string; description: string; strategy: string; riskLevel: string; minAllocation: string; subscriptionAmount: string; subscriptionDurationDays: number; rating: string; country: string; photoUrl: string | null; isActive: boolean; activeSubscribers: number; createdAt: string };
+type CopyTraderRow = { id: string; name: string; handle: string; avatarInitials: string; avatarColor: string; focus: string; bio: string; riskLevel: string; returnPercent: string; winRate: string; subscriptionAmount: string; subscriptionDurationDays: number; rating: string; country: string; photoUrl: string | null; isActive: boolean; displaySubscriberCount: number; activeSubscribers: number; createdAt: string };
+type BotProductRow = { id: string; name: string; description: string; strategy: string; riskLevel: string; minAllocation: string; subscriptionAmount: string; subscriptionDurationDays: number; rating: string; country: string; photoUrl: string | null; isActive: boolean; displaySubscriberCount: number; activeSubscribers: number; createdAt: string };
 type PlanRow = { id: string; name: string; description: string; priceWeekly: string; features: string[]; isFeatured: boolean; sortOrder: string; isActive: boolean; activeSubscribers: number; createdAt: string };
 
 type AdminUserRow = { id: string; name: string; email: string | null; emailVerifiedAt: string | null; role: string; isDemo: boolean; cashBalance: string; profitBalance: string; targetBalance: string; targetProgressPercent: string; signalStrength: string; signalPrice100: string | null; accountStatus: string; maxTradeAmount: string | null; withdrawalsBlocked: boolean; statusReason: string | null; statusUpdatedAt: string | null; createdAt: string; username?: string | null; phone?: string | null; country?: string | null; currency?: string | null };
@@ -273,7 +273,7 @@ function AdminPageInner() {
   const [traders, setTraders] = useState<CopyTraderRow[]>([]);
   const [tradersLoading, setTradersLoading] = useState(false);
   const [traderCreating, setTraderCreating] = useState(false);
-  const emptyTraderForm = { name: "", handle: "", avatarColor: "blue" as AvatarColor, focus: "", bio: "", riskLevel: "Moderate" as RiskLevel, returnPercent: "", winRate: "", subscriptionAmount: "", subscriptionDurationDays: "7", rating: "4.8", country: DEFAULT_COUNTRY, photoUrl: "" };
+  const emptyTraderForm = { name: "", handle: "", avatarColor: "blue" as AvatarColor, focus: "", bio: "", riskLevel: "Moderate" as RiskLevel, returnPercent: "", winRate: "", displaySubscriberCount: "0", subscriptionAmount: "", subscriptionDurationDays: "7", rating: "4.8", country: DEFAULT_COUNTRY, photoUrl: "" };
   const [traderForm, setTraderForm] = useState(emptyTraderForm);
   const [editingTraderId, setEditingTraderId] = useState<string | null>(null);
   const [editTraderForm, setEditTraderForm] = useState(emptyTraderForm);
@@ -282,7 +282,7 @@ function AdminPageInner() {
   const [botRows, setBotRows] = useState<BotProductRow[]>([]);
   const [botsLoading, setBotsLoading] = useState(false);
   const [botCreating, setBotCreating] = useState(false);
-  const emptyBotForm = { name: "", description: "", strategy: "DCA" as BotStrategy, riskLevel: "Moderate" as RiskLevel, minAllocation: "", subscriptionAmount: "", subscriptionDurationDays: "7", rating: "4.8", country: DEFAULT_COUNTRY, photoUrl: "" };
+  const emptyBotForm = { name: "", description: "", strategy: "DCA" as BotStrategy, riskLevel: "Moderate" as RiskLevel, minAllocation: "", subscriptionAmount: "", subscriptionDurationDays: "7", rating: "4.8", displaySubscriberCount: "0", country: DEFAULT_COUNTRY, photoUrl: "" };
   const [botForm, setBotForm] = useState(emptyBotForm);
   const [editingBotId, setEditingBotId] = useState<string | null>(null);
   const [editBotForm, setEditBotForm] = useState(emptyBotForm);
@@ -1479,6 +1479,9 @@ function AdminPageInner() {
               <input className="text-input" type="number" step="0.01" placeholder="e.g. 42.80" value={traderForm.returnPercent} onChange={e => setTraderForm({ ...traderForm, returnPercent: e.target.value })}/>
               <label className="input-label">Win rate %</label>
               <input className="text-input" type="number" step="0.01" min="0" max="100" placeholder="e.g. 78" value={traderForm.winRate} onChange={e => setTraderForm({ ...traderForm, winRate: e.target.value })}/>
+              <label className="input-label">Admin-set display figure</label>
+              <input className="text-input" type="number" step="1" min="0" max="2000000000" value={traderForm.displaySubscriberCount} onChange={e => setTraderForm({ ...traderForm, displaySubscriberCount: e.target.value })}/>
+              <p className="input-hint">Shown on the trader card as an admin-set figure, separate from actual subscriptions.</p>
               <label className="input-label">Subscription price (USD)</label>
               <input className="text-input" type="number" step="0.01" min="0" placeholder="e.g. 49.00" value={traderForm.subscriptionAmount} onChange={e => setTraderForm({ ...traderForm, subscriptionAmount: e.target.value })}/>
               {currency !== "USD" && <StoredUsdHint typed={traderForm.subscriptionAmount} money={money}/>}
@@ -1509,6 +1512,8 @@ function AdminPageInner() {
                   <div className="select-wrap"><select value={editTraderForm.riskLevel} onChange={e => setEditTraderForm({ ...editTraderForm, riskLevel: e.target.value as RiskLevel })}>{RISK_LEVELS.map(r => <option key={r} value={r}>{r}</option>)}</select></div>
                   <input className="text-input" type="number" step="0.01" value={editTraderForm.returnPercent} onChange={e => setEditTraderForm({ ...editTraderForm, returnPercent: e.target.value })} placeholder="Return %"/>
                   <input className="text-input" type="number" step="0.01" value={editTraderForm.winRate} onChange={e => setEditTraderForm({ ...editTraderForm, winRate: e.target.value })} placeholder="Win rate %"/>
+                  <label className="input-label">Admin-set display figure</label>
+                  <input className="text-input" type="number" step="1" min="0" max="2000000000" aria-label="Admin-set display figure" value={editTraderForm.displaySubscriberCount} onChange={e => setEditTraderForm({ ...editTraderForm, displaySubscriberCount: e.target.value })}/>
                   <input className="text-input" type="number" step="0.01" min="0" value={editTraderForm.subscriptionAmount} onChange={e => setEditTraderForm({ ...editTraderForm, subscriptionAmount: e.target.value })} placeholder="Subscription price (USD)"/>
                   <div className="select-wrap"><select value={editTraderForm.subscriptionDurationDays} onChange={e => setEditTraderForm({ ...editTraderForm, subscriptionDurationDays: e.target.value })}>{SUBSCRIPTION_DURATION_OPTIONS.map(d => <option key={d} value={d}>{d} days</option>)}</select></div>
                   <input className="text-input" type="number" step="0.1" min="0" max="5" value={editTraderForm.rating} onChange={e => setEditTraderForm({ ...editTraderForm, rating: e.target.value })} placeholder="Rating (0-5)"/>
@@ -1522,8 +1527,9 @@ function AdminPageInner() {
                   <div className="admin-account-item-top"><strong>{flagEmoji(t.country)} {t.name} <span style={{ color: "#9aa4b7", fontWeight: 500 }}>{t.handle}</span></strong><span className={`status-pill ${t.isActive ? "approved" : "rejected"}`}><span/>{t.isActive ? "Active" : "Hidden"}</span></div>
                   <p>{t.bio}</p>
                   <p>{t.focus} · {t.riskLevel} risk · {Number(t.returnPercent) >= 0 ? "+" : ""}{Number(t.returnPercent).toFixed(2)}% return · {Number(t.winRate).toFixed(0)}% win rate · ★ {Number(t.rating).toFixed(1)} · {money(Number(t.subscriptionAmount))}/{t.subscriptionDurationDays}d · {t.activeSubscribers} active subscriber{t.activeSubscribers === 1 ? "" : "s"}</p>
+                  <p>Admin-set display figure: {Number(t.displaySubscriberCount ?? 0).toLocaleString()}</p>
                   <div className="admin-account-item-actions">
-                    <button className="outline-btn small" onClick={() => { setEditingTraderId(t.id); setEditTraderForm({ name: t.name, handle: t.handle, avatarColor: t.avatarColor as AvatarColor, focus: t.focus, bio: t.bio, riskLevel: t.riskLevel as RiskLevel, returnPercent: t.returnPercent, winRate: t.winRate, subscriptionAmount: t.subscriptionAmount, subscriptionDurationDays: String(t.subscriptionDurationDays), rating: t.rating, country: t.country, photoUrl: t.photoUrl ?? "" }); }}>Edit</button>
+                    <button className="outline-btn small" onClick={() => { setEditingTraderId(t.id); setEditTraderForm({ name: t.name, handle: t.handle, avatarColor: t.avatarColor as AvatarColor, focus: t.focus, bio: t.bio, riskLevel: t.riskLevel as RiskLevel, returnPercent: t.returnPercent, winRate: t.winRate, displaySubscriberCount: String(t.displaySubscriberCount), subscriptionAmount: t.subscriptionAmount, subscriptionDurationDays: String(t.subscriptionDurationDays), rating: t.rating, country: t.country, photoUrl: t.photoUrl ?? "" }); }}>Edit</button>
                     <button className="outline-btn small" disabled={traderBusyId === t.id} onClick={() => toggleTraderActive(t)}>{t.isActive ? "Deactivate" : "Activate"}</button>
                     <button className="outline-btn small danger-outline" disabled={traderBusyId === t.id} onClick={() => removeTrader(t)}><Trash2 size={13}/> Delete</button>
                   </div>
@@ -1556,6 +1562,9 @@ function AdminPageInner() {
               <div className="select-wrap"><select value={botForm.subscriptionDurationDays} onChange={e => setBotForm({ ...botForm, subscriptionDurationDays: e.target.value })}>{SUBSCRIPTION_DURATION_OPTIONS.map(d => <option key={d} value={d}>{d} days</option>)}</select></div>
               <label className="input-label">Rating (0-5)</label>
               <input className="text-input" type="number" step="0.1" min="0" max="5" placeholder="e.g. 4.8" value={botForm.rating} onChange={e => setBotForm({ ...botForm, rating: e.target.value })}/>
+              <label className="input-label">Admin-set display figure</label>
+              <input className="text-input" type="number" step="1" min="0" max="2000000000" value={botForm.displaySubscriberCount} onChange={e => setBotForm({ ...botForm, displaySubscriberCount: e.target.value })}/>
+              <p className="input-hint">Shown on the bot card as an admin-set figure, separate from actual subscriptions.</p>
               <label className="input-label">Country</label>
               <div className="select-wrap"><select value={botForm.country} onChange={e => setBotForm({ ...botForm, country: e.target.value })}>{COUNTRIES.map(c => <option key={c.code} value={c.code}>{c.flag} {c.name}</option>)}</select></div>
               <label className="input-label">Profile photo URL (optional)</label>
@@ -1579,6 +1588,8 @@ function AdminPageInner() {
                   <input className="text-input" type="number" step="0.01" min="0" value={editBotForm.subscriptionAmount} onChange={e => setEditBotForm({ ...editBotForm, subscriptionAmount: e.target.value })} placeholder="Subscription price (USD)"/>
                   <div className="select-wrap"><select value={editBotForm.subscriptionDurationDays} onChange={e => setEditBotForm({ ...editBotForm, subscriptionDurationDays: e.target.value })}>{SUBSCRIPTION_DURATION_OPTIONS.map(d => <option key={d} value={d}>{d} days</option>)}</select></div>
                   <input className="text-input" type="number" step="0.1" min="0" max="5" value={editBotForm.rating} onChange={e => setEditBotForm({ ...editBotForm, rating: e.target.value })} placeholder="Rating (0-5)"/>
+                  <label className="input-label">Admin-set display figure</label>
+                  <input className="text-input" type="number" step="1" min="0" max="2000000000" aria-label="Admin-set display figure" value={editBotForm.displaySubscriberCount} onChange={e => setEditBotForm({ ...editBotForm, displaySubscriberCount: e.target.value })}/>
                   <div className="select-wrap"><select value={editBotForm.country} onChange={e => setEditBotForm({ ...editBotForm, country: e.target.value })}>{COUNTRIES.map(c => <option key={c.code} value={c.code}>{c.flag} {c.name}</option>)}</select></div>
                   <div className="admin-photo-row">
                     {editBotForm.photoUrl && <img src={editBotForm.photoUrl} alt="" className="admin-photo-preview" onError={e => { (e.target as HTMLImageElement).style.visibility = "hidden"; }}/>}
@@ -1589,8 +1600,9 @@ function AdminPageInner() {
                   <div className="admin-account-item-top"><strong>{flagEmoji(b.country)} {b.name}</strong><span className={`status-pill ${b.isActive ? "approved" : "rejected"}`}><span/>{b.isActive ? "Active" : "Hidden"}</span></div>
                   <p>{b.description}</p>
                   <p>{b.strategy} · {b.riskLevel} risk · min {money(Number(b.minAllocation))} · ★ {Number(b.rating).toFixed(1)} · {money(Number(b.subscriptionAmount))}/{b.subscriptionDurationDays}d · {b.activeSubscribers} active subscriber{b.activeSubscribers === 1 ? "" : "s"}</p>
+                  <p>Admin-set display figure: {Number(b.displaySubscriberCount ?? 0).toLocaleString()}</p>
                   <div className="admin-account-item-actions">
-                    <button className="outline-btn small" onClick={() => { setEditingBotId(b.id); setEditBotForm({ name: b.name, description: b.description, strategy: b.strategy as BotStrategy, riskLevel: b.riskLevel as RiskLevel, minAllocation: b.minAllocation, subscriptionAmount: b.subscriptionAmount, subscriptionDurationDays: String(b.subscriptionDurationDays), rating: b.rating, country: b.country, photoUrl: b.photoUrl ?? "" }); }}>Edit</button>
+                    <button className="outline-btn small" onClick={() => { setEditingBotId(b.id); setEditBotForm({ name: b.name, description: b.description, strategy: b.strategy as BotStrategy, riskLevel: b.riskLevel as RiskLevel, minAllocation: b.minAllocation, subscriptionAmount: b.subscriptionAmount, subscriptionDurationDays: String(b.subscriptionDurationDays), rating: b.rating, displaySubscriberCount: String(b.displaySubscriberCount ?? 0), country: b.country, photoUrl: b.photoUrl ?? "" }); }}>Edit</button>
                     <button className="outline-btn small" disabled={botBusyId === b.id} onClick={() => toggleBotActive(b)}>{b.isActive ? "Deactivate" : "Activate"}</button>
                     <button className="outline-btn small danger-outline" disabled={botBusyId === b.id} onClick={() => removeBot(b)}><Trash2 size={13}/> Delete</button>
                   </div>

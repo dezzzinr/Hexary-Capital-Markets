@@ -27,6 +27,8 @@
 .trader-name-row{display:flex;align-items:center;gap:5px}
 .trader-name-row h3{font-size:14.5px;margin:0;color:var(--ink)}
 .trader-name-row .verified-tick{color:var(--blue);flex-shrink:0}
+.trader-verified-badge{display:inline-grid;place-items:center;flex:0 0 15px;width:15px;height:15px;margin-left:1px;border-radius:50%;background:#0866ff;color:#fff;box-shadow:0 0 0 1px #fff;vertical-align:middle}
+.trader-verified-badge svg{display:block}
 .trader-sub{font-size:10.5px;color:var(--muted);margin:4px 0 0;line-height:1.5}
 .trader-bio{font-size:11px;color:var(--muted);margin:7px 0 0;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .trader-stats-row{display:flex;align-items:stretch;justify-content:space-between;margin:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0}
@@ -520,4 +522,9 @@ body{font-family:Inter,"SF Pro Display",ui-sans-serif,-apple-system,BlinkMacSyst
   .admin-manage-users>.admin-filter-row .subtle-label{grid-column:auto}
   .admin-manage-users .profile-readonly-row{flex-direction:column;gap:3px}
   .admin-manage-users .profile-readonly-row span:last-child{max-width:100%;text-align:left}
+}
+
+@media(max-width:700px){
+  .trader-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+  .trader-grid>.trader-card{width:100%;min-width:0}
 }

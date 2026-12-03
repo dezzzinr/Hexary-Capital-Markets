@@ -8,7 +8,9 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "seed": "node scripts/seed.mjs",
-    "migrate:signal-purchase": "node scripts/migrate-signal-purchase.mjs"
+    "migrate:signal-purchase": "node scripts/migrate-signal-purchase.mjs",
+    "migrate:copy-trader-display-figure": "node scripts/migrate-copy-trader-display-figure.mjs",
+    "migrate:bot-display-figure": "node scripts/migrate-bot-display-figure.mjs"
   },
   "dependencies": {
     "dotenv": "^17.3.1",

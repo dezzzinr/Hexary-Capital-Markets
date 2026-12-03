@@ -74,6 +74,11 @@ export function validateTraderFields(body: Record<string, unknown>, partial: boo
     if (!Number.isFinite(subscriptionAmount) || subscriptionAmount < 0 || subscriptionAmount > 1000000) return { error: "Enter a valid subscription price." };
     updates.subscriptionAmount = subscriptionAmount.toFixed(2);
   }
+  if (!partial || body.displaySubscriberCount !== undefined) {
+    const displaySubscriberCount = Number(body.displaySubscriberCount ?? 0);
+    if (!Number.isInteger(displaySubscriberCount) || displaySubscriberCount < 0 || displaySubscriberCount > 2000000000) return { error: "Enter a whole display figure between 0 and 2,000,000,000." };
+    updates.displaySubscriberCount = displaySubscriberCount;
+  }
   if (typeof body.isActive === "boolean") updates.isActive = body.isActive;
   const profile = validateProfileFields(body, partial);
   if (profile.error !== undefined) return { error: profile.error };

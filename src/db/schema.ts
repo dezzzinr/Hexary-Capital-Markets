@@ -222,6 +222,7 @@ export const botProducts = pgTable("bot_products", {
   subscriptionAmount: numeric("subscription_amount", { precision: 18, scale: 2 }).notNull(), // price for a subscription
   subscriptionDurationDays: integer("subscription_duration_days").notNull().default(7), // length of one subscription period
   rating: numeric("rating", { precision: 2, scale: 1 }).notNull().default("4.8"), // 0-5 stars, admin-set
+  displaySubscriberCount: integer("display_subscriber_count").notNull().default(0), // Admin-managed display figure; separate from subscription records
   country: text("country").notNull().default("US"), // ISO 3166-1 alpha-2 code, flag derived from it
   photoUrl: text("photo_url"), // optional image URL; falls back to a color glyph when unset
   isActive: boolean("is_active").notNull().default(true),
@@ -275,6 +276,7 @@ export const copyTraders = pgTable("copy_traders", {
   subscriptionAmount: numeric("subscription_amount", { precision: 18, scale: 2 }).notNull(), // price for a subscription
   subscriptionDurationDays: integer("subscription_duration_days").notNull().default(7), // length of one subscription period
   rating: numeric("rating", { precision: 2, scale: 1 }).notNull().default("4.8"), // 0-5 stars, admin-set
+  displaySubscriberCount: integer("display_subscriber_count").notNull().default(0), // Admin-managed display figure; separate from subscription records
   country: text("country").notNull().default("US"), // ISO 3166-1 alpha-2 code, flag derived from it
   photoUrl: text("photo_url"), // optional image URL; falls back to a color glyph when unset
   isActive: boolean("is_active").notNull().default(true),
