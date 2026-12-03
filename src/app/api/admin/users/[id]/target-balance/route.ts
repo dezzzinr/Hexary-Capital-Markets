@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { users } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth";
 import { notifyUser } from "@/lib/notify";
 import { moneyFormatterFor, convertToUsd, convertedAmountLabel } from "@/lib/fx-server";
@@ -22,6 +22,41 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (!admin) return bad("Admin access required.", 403);
     const { id } = await params;
     const body = await request.json().catch(() => ({}));
+    if (["target", "progress", "signal"].includes(body.gauge)) {
+      const gauge = body.gauge as "target" | "progress" | "signal";
+      if (body.value === "" || body.value == null || !Number.isFinite(Number(body.value))) return bad("Enter a valid gauge value.");
+      const value = Number(body.value);
+      if (value < 0 || value > (gauge === "target" ? 100000000 : 100)) return bad(gauge === "target" ? "Enter a valid target amount." : "Enter a percentage between 0 and 100.");
+      const expected = String(body.expected ?? "");
+      if (!/^\d+(\.\d{1,2})?$/.test(expected)) return bad("Reload this user before saving.", 409);
+
+      let storedValue = value;
+      let display: string;
+      if (gauge === "target") {
+        const conversion = await convertToUsd(value, body.currency);
+        if (!conversion.ok) return bad(conversion.error);
+        storedValue = conversion.usd;
+        if (storedValue > 100000000) return bad("Enter a valid target amount.");
+        display = convertedAmountLabel(conversion, value);
+      } else {
+        display = value.toFixed(0) + "%";
+      }
+
+      const column = gauge === "target" ? users.targetBalance : gauge === "progress" ? users.targetProgressPercent : users.signalStrength;
+      const update = gauge === "target" ? { targetBalance: storedValue.toFixed(2) } : gauge === "progress" ? { targetProgressPercent: storedValue.toFixed(2) } : { signalStrength: storedValue.toFixed(2) };
+      const [row] = await db.update(users).set(update).where(and(eq(users.id, id), eq(column, expected))).returning({ id: users.id, currency: users.currency });
+      if (!row) return bad("This gauge changed or the user was not found. Reload and try again.", 409);
+
+      const label = gauge === "target" ? "Target amount" : gauge === "progress" ? "Trade progress" : "Signal strength";
+      const type = gauge === "target" ? "target_balance_updated" : gauge === "progress" ? "trade_progress_updated" : "signal_strength_updated";
+      const notificationMessage = gauge === "target"
+        ? "Your target was updated to " + (await moneyFormatterFor(row.currency)).money(storedValue) + ". It is a dashboard goal and is not included in your total balance."
+        : "Your " + label.toLowerCase() + " was updated to " + display + ".";
+      try { await notifyUser({ userId: id, type, title: label + " updated", message: notificationMessage }); }
+      catch (error) { console.error("Gauge notification failed:", error); }
+      return NextResponse.json({ success: true, message: label + " updated to " + display + ".", gauge, storedValue: storedValue.toFixed(2) });
+    }
+
     const entered = Number(body.newTarget);
     if (!Number.isFinite(entered) || entered < 0) return bad("Enter a valid target amount.");
     const newProgress = Number(body.newProgress ?? 0);

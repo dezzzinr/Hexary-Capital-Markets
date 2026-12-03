@@ -14,6 +14,7 @@ import { ConfirmProvider, useConfirm } from "@/components/confirm-provider";
 import PlatformPreferences from "@/components/platform-preferences";
 import { formatMoney, formatMarketPrice, formatInCurrency } from "@/lib/currency";
 import HexaryMark from "@/components/hexary-mark";
+import { StatisticsGauges } from "@/components/statistics-gauges";
 
 type AdminUser = { id: string; name: string; email: string | null; currency?: string };
 type Notification = { id: string; type?: string; title: string; message: string; readAt: string | null; createdAt: string; aboutUserId?: string | null };
@@ -45,10 +46,10 @@ type UserDetail = {
 };
 type Overview = { totalUsers: number; totalCashBalance: string; totalProfitBalance: string; pendingDeposits: number; pendingWithdrawals: number; activeBotSubscriptions: number; activeCopySubscriptions: number; activePlanSubscriptions: number; restrictedAccounts: number };
 
-type Tab = "overview" | "notifications" | "users" | "gauges" | "signal-requests" | "deposits" | "withdrawals" | "accounts" | "traders" | "bots" | "plans" | "broadcast";
+type Tab = "overview" | "notifications" | "users" | "signal-requests" | "deposits" | "withdrawals" | "accounts" | "traders" | "bots" | "plans" | "broadcast";
 const navGroups: { label: string; items: { name: Tab; label: string; icon: typeof LayoutDashboard }[] }[] = [
   { label: "OVERVIEW", items: [{ name: "overview", label: "Overview", icon: LayoutDashboard }, { name: "notifications", label: "Notifications", icon: Bell }] },
-  { label: "USERS", items: [{ name: "users", label: "Manage users", icon: UsersRound }, { name: "gauges", label: "Gauge controls", icon: Target }, { name: "signal-requests", label: "Signal requests", icon: Activity }, { name: "broadcast", label: "Broadcast message", icon: Send }] },
+  { label: "USERS", items: [{ name: "users", label: "Manage users", icon: UsersRound }, { name: "signal-requests", label: "Signal requests", icon: Activity }, { name: "broadcast", label: "Broadcast message", icon: Send }] },
   { label: "PAYMENTS", items: [{ name: "deposits", label: "Deposit requests", icon: ArrowDownLeft }, { name: "withdrawals", label: "Withdrawal requests", icon: ArrowUpRight }, { name: "accounts", label: "Deposit destinations", icon: CreditCard }] },
   { label: "CATALOG", items: [{ name: "traders", label: "Copy traders", icon: CopyIcon }, { name: "bots", label: "Trading bots", icon: Bot }, { name: "plans", label: "Plans", icon: Sparkles }] },
 ];
@@ -56,7 +57,6 @@ const tabTitles: Record<Tab, { title: string; description: string }> = {
   overview: { title: "Overview", description: "A quick snapshot of your platform's users, payments, and subscriptions." },
   notifications: { title: "Notifications", description: "Every notable event across every user account, in one place." },
   users: { title: "Manage users", description: "View every account, edit profiles, change access, send notifications, place trades, and adjust balances." },
-  gauges: { title: "Gauge controls", description: "Set dashboard targets, trade progress, and signal strength for any user account." },
   "signal-requests": { title: "Signal requests", description: "Review requests before charging capital and increasing signal strength." },
   deposits: { title: "Deposits & withdrawals", description: "Verify receipts submitted by users and credit their balance." },
   withdrawals: { title: "Deposits & withdrawals", description: "Review payout requests submitted by users." },
@@ -328,7 +328,6 @@ function AdminPageInner() {
   const [createUserForm, setCreateUserForm] = useState({ name: "", email: "", password: "", cashBalance: "0", profitBalance: "0", currency: "USD" });
   const [createUserBusy, setCreateUserBusy] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
-  const [gaugeUserId, setGaugeUserId] = useState("");
   const [userDetail, setUserDetail] = useState<UserDetail | null>(null);
   const [userDetailLoading, setUserDetailLoading] = useState(false);
   const [approvalBusy, setApprovalBusy] = useState(false);
@@ -343,7 +342,7 @@ function AdminPageInner() {
   const [profitForm, setProfitForm] = useState({ newProfit: "", note: "", currency: "USD" });
   const [profitBusy, setProfitBusy] = useState(false);
   const [targetForm, setTargetForm] = useState({ newTarget: "", newProgress: "", signalStrength: "0", currency: "USD" });
-  const [targetBusy, setTargetBusy] = useState(false);
+  const [targetBusy, setTargetBusy] = useState<"target" | "progress" | "signal" | null>(null);
   const [signalPrice, setSignalPrice] = useState("");
   const [signalPriceBusy, setSignalPriceBusy] = useState(false);
   const [notifForm, setNotifForm] = useState({ title: "", message: "" });
@@ -363,14 +362,7 @@ function AdminPageInner() {
       setUserTotals({ total: result.total ?? 0, totalCashBalance: result.totalCashBalance ?? "0", totalProfitBalance: result.totalProfitBalance ?? "0" });
     } catch (error) { notify(error instanceof Error ? error.message : "Unable to load users", true); } finally { setUsersLoading(false); }
   };
-  useEffect(() => { if (authState === "ok" && ((tab === "users" && !selectedUserId) || tab === "gauges")) void loadUsers(tab === "gauges" ? "" : userSearch); }, [authState, tab, selectedUserId]);
-  useEffect(() => {
-    if (tab !== "gauges" || !userRows.length) return;
-    const selected = userRows.find(user => user.id === gaugeUserId) ?? userRows[0];
-    if (!selected) return;
-    if (selected.id !== gaugeUserId) setGaugeUserId(selected.id);
-    setTargetForm({ newTarget: selected.targetBalance, newProgress: selected.targetProgressPercent, signalStrength: selected.signalStrength, currency: selected.currency ?? "USD" });
-  }, [tab, gaugeUserId, userRows]);
+  useEffect(() => { if (authState === "ok" && tab === "users" && !selectedUserId) void loadUsers(userSearch); }, [authState, tab, selectedUserId]);
   useEffect(() => {
     if (authState !== "ok" || tab !== "users" || selectedUserId) return;
     const t = window.setTimeout(() => void loadUsers(userSearch), 350);
@@ -392,7 +384,7 @@ function AdminPageInner() {
       const fundCurrency = result.user.currency || "USD";
       setBalanceForm({ newBalance: result.user.cashBalance, note: "", currency: fundCurrency });
       setProfitForm({ newProfit: result.user.profitBalance, note: "", currency: fundCurrency });
-      setTargetForm({ newTarget: result.user.targetBalance, newProgress: result.user.targetProgressPercent ?? "0", signalStrength: result.user.signalStrength ?? "0", currency: fundCurrency });
+      setTargetForm({ newTarget: result.user.targetBalance, newProgress: result.user.targetProgressPercent ?? "0", signalStrength: result.user.signalStrength ?? "0", currency: "USD" });
       setSignalPrice(result.user.signalPrice100 ?? "");
     } catch (error) { notify(error instanceof Error ? error.message : "Unable to load this user", true); setSelectedUserId(null); } finally { setUserDetailLoading(false); }
   };
@@ -561,28 +553,29 @@ function AdminPageInner() {
     } catch (error) { notify(error instanceof Error ? error.message : "Something went wrong", true); } finally { setProfitBusy(false); }
   };
 
-  const saveTarget = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const targetUserId = tab === "gauges" ? gaugeUserId : selectedUserId;
-    if (!targetUserId || targetBusy) return;
-    const newTarget = Number(targetForm.newTarget);
-    if (!Number.isFinite(newTarget) || newTarget < 0) return notify("Enter a valid target amount.", true);
-    const newProgress = Number(targetForm.newProgress || 0);
-    if (!Number.isFinite(newProgress) || newProgress < 0 || newProgress > 100) return notify("Enter a valid progress percentage (0-100).", true);
-    const signalStrength = Number(targetForm.signalStrength);
-    if (!Number.isFinite(signalStrength) || signalStrength < 0 || signalStrength > 100) return notify("Enter signal strength between 0 and 100.", true);
-    if (!(await confirm({ title: "Update dashboard gauges?", message: `This sets their Target to ${fundingPreview(newTarget, targetForm.currency)}, trade progress to ${newProgress.toFixed(0)}%, and signal strength to ${signalStrength.toFixed(0)}%.`, confirmLabel: "Save gauges" }))) return;
-    setTargetBusy(true);
+  const saveGauge = async (gauge: "target" | "progress" | "signal") => {
+    const targetUserId = selectedUserId;
+    const selected = userDetail?.user;
+    if (!targetUserId || !selected || targetBusy) return;
+    const raw = gauge === "target" ? targetForm.newTarget : gauge === "progress" ? targetForm.newProgress : targetForm.signalStrength;
+    const value = Number(raw);
+    if (!raw.trim() || !Number.isFinite(value) || value < 0 || value > (gauge === "target" ? 100000000 : 100)) return notify(gauge === "target" ? "Enter a valid target amount." : "Enter a percentage between 0 and 100.", true);
+    const expected = gauge === "target" ? selected.targetBalance : gauge === "progress" ? selected.targetProgressPercent : selected.signalStrength;
+    const label = gauge === "target" ? "Target amount" : gauge === "progress" ? "Trade progress" : "Signal strength";
+    const display = gauge === "target" ? fundingPreview(value, targetForm.currency) : value.toFixed(0) + "%";
+    const message = "Set this user's " + label.toLowerCase() + " to " + display + "? The other gauges will not change.";
+    if (!(await confirm({ title: "Update " + label.toLowerCase() + "?", message, confirmLabel: "Save setting" }))) return;
+    setTargetBusy(gauge);
     try {
-      const currentSignal = tab === "gauges" ? userRows.find(user => user.id === targetUserId)?.signalStrength : userDetail?.user.signalStrength;
-      const signalChanged = Number(currentSignal ?? 0) !== signalStrength;
-      const res = await fetch(`/api/admin/users/${targetUserId}/target-balance`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ newTarget, newProgress, signalStrength: signalChanged ? signalStrength : undefined, currency: targetForm.currency }) });
+      const res = await fetch("/api/admin/users/" + targetUserId + "/target-balance", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ gauge, value, expected, currency: targetForm.currency }) });
       const result = await res.json();
-      if (!res.ok) throw new Error(result.error || "Something went wrong");
-      notify(result.message || "Target updated");
-      setTargetForm({ newTarget: String(newTarget.toFixed(2)), newProgress: String(newProgress.toFixed(2)), signalStrength: String(signalStrength.toFixed(2)), currency: targetForm.currency });
-      if (tab === "gauges") await loadUsers(""); else await loadUserDetail(targetUserId);
-    } catch (error) { notify(error instanceof Error ? error.message : "Something went wrong", true); } finally { setTargetBusy(false); }
+      if (!res.ok) throw new Error(result.error || "Unable to update gauge.");
+      notify(result.message || label + " updated.");
+      const storedValue = String(result.storedValue ?? value.toFixed(2));
+      const field = gauge === "target" ? "targetBalance" : gauge === "progress" ? "targetProgressPercent" : "signalStrength";
+      setUserDetail(current => current ? { ...current, user: { ...current.user, [field]: storedValue } } : current);
+      setUserRows(current => current.map(row => row.id === targetUserId ? { ...row, [field]: storedValue } : row));
+    } catch (error) { notify(error instanceof Error ? error.message : "Unable to update gauge.", true); } finally { setTargetBusy(null); }
   };
 
   const saveSignalPrice = async (e: React.FormEvent) => {
@@ -979,13 +972,22 @@ function AdminPageInner() {
     </div>
   </div>;
 
+  const previewTargetRate = targetForm.currency === "USD" ? 1 : fx?.rates?.[targetForm.currency];
+  const previewTargetUsd = Number(targetForm.newTarget) / (typeof previewTargetRate === "number" && previewTargetRate > 0 ? previewTargetRate : 1);
+  const previewUser = userDetail ? {
+    signalStrength: Number(targetForm.signalStrength) || 0,
+    targetProgressPercent: Number(targetForm.newProgress) || 0,
+    targetBalance: Number.isFinite(previewTargetUsd) ? previewTargetUsd : 0,
+    profitBalance: Number(userDetail.user.profitBalance) || 0,
+  } : null;
+  const previewMoney = (amount: number) => formatMoney(amount, userDetail?.user.currency || "USD", fx?.rates?.[userDetail?.user.currency || "USD"] || 1);
   const active = tabTitles[tab];
 
   return <div className="admin-shell">
     {mobileMenu && <div className="mobile-overlay" onClick={() => setMobileMenu(false)}/>}
     <aside className={`sidebar ${mobileMenu ? "sidebar-open" : ""}`}>
       <div className="brand" onClick={() => go("overview")}><div className="brand-icon"><HexaryMark size={25}/></div><span className="brand-wordmark"><strong>Hexary</strong><small>Capital Markets</small></span><button className="mobile-close" onClick={(e) => { e.stopPropagation(); setMobileMenu(false); }}><X size={19}/></button></div>
-      <div className="sidebar-body">{navGroups.map(group => <div className="nav-group" key={group.label}><div className="nav-label">{group.label}</div>{group.items.map(item => { const Icon = item.icon; return <button key={item.name} className={`nav-item ${tab === item.name ? "selected" : ""}`} onClick={() => go(item.name)}><Icon size={19} strokeWidth={tab === item.name ? 2.25 : 1.8}/><span>{item.label}</span></button>; })}</div>)}</div>
+      <div className="sidebar-body">{navGroups.map(group => <div className="nav-group" key={group.label}><div className="nav-label">{group.label}</div>{group.items.map(item => { const Icon = item.icon; const selected = tab === item.name; return <div className="nav-parent-wrap" key={item.name}><button className={`nav-item ${selected ? "selected" : ""}`} onClick={() => go(item.name)}><Icon size={19} strokeWidth={selected ? 2.25 : 1.8}/><span>{item.label}</span></button></div>; })}</div>)}</div>
       <div className="sidebar-bottom">
         <div className="help-card"><span className="help-bubble"><ShieldCheck size={18}/></span><strong>{admin?.name}</strong><p>{admin?.email ?? "Signed in as admin"}</p><a href="/app" style={{ display: "flex", alignItems: "center", gap: 5, textDecoration: "none" }}>Exit to app <ArrowRight size={14}/></a></div>
         <div className="sidebar-footer"><ShieldCheck size={15}/> Hexary Capital Markets system panel</div>
@@ -1006,7 +1008,7 @@ function AdminPageInner() {
               <button className="notification-see-all" onClick={() => { setNotificationsOpen(false); setTab("notifications"); }}>See all notifications <ArrowRight size={13}/></button>
             </div>}
           </div>
-          <PlatformPreferences className="admin-platform-preferences"/>{currency !== "USD" && <span className="admin-whoami" title="Change this from your Profile page in the main app"><Wallet size={14}/> Amounts in {currency}</span>}<span className="admin-whoami"><ShieldCheck size={15}/> {admin?.name} · Admin</span><a href="/app" className="outline-btn small"><ArrowLeft size={14}/> Exit to app</a></div>
+          <PlatformPreferences className="admin-platform-preferences" showLanguage={false}/><a href="/app" className="outline-btn small"><ArrowLeft size={14}/> Exit to app</a></div>
       </header>
       <main className="admin-content">
         <div className="page-heading"><div><div className="eyebrow">ADMIN PANEL</div><h1>{active.title}</h1><p>{active.description}</p></div></div>
@@ -1042,24 +1044,6 @@ function AdminPageInner() {
           <div className="table-scroll"><table className="data-table"><thead><tr><th>User</th><th>Requested</th><th>Current strength</th><th>Quoted cost</th><th>Current capital</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead><tbody>{signalRequests.map(item => <tr key={item.id}>
             <td><div className="coin-cell"><div><strong>{item.userName}</strong><span>{item.userEmail ?? "No email"}</span></div></div></td><td>+{item.percent}%</td><td>{Number(item.currentSignal).toFixed(0)}%</td><td className="table-strong">{money(Number(item.cost))}</td><td>{money(Number(item.capital))}</td><td>{new Date(item.createdAt).toLocaleString()}</td><td className="capitalize">{item.status}</td><td>{item.status === "pending" ? <div style={{ display: "flex", gap: 6 }}><button className="primary-btn small" disabled={signalReviewBusy === item.id} onClick={() => void reviewSignalRequest(item, "approve")}>Approve</button><button className="outline-btn small danger-outline" disabled={signalReviewBusy === item.id} onClick={() => void reviewSignalRequest(item, "reject")}>Reject</button></div> : "—"}</td>
           </tr>)}</tbody></table>{!signalRequestsLoading && signalRequests.length === 0 && <div className="empty-state"><p>No signal requests yet.</p></div>}</div>
-        </section>}
-
-        {tab === "gauges" && <section className="panel admin-panel" style={{ padding: 20 }}>
-          <SectionHeadSimple title="Dashboard gauge settings" subtitle="Choose an account, then set the target amount, trade progress, and signal strength shown on its dashboard."/>
-          <form className="admin-account-form" onSubmit={saveTarget}>
-            <label className="input-label">User account</label>
-            <div className="select-wrap"><select value={gaugeUserId} onChange={e => setGaugeUserId(e.target.value)} disabled={usersLoading || userRows.length === 0}><option value="">{usersLoading ? "Loading users…" : userRows.length ? "Select a user" : "No users available"}</option>{userRows.map(user => <option key={user.id} value={user.id}>{user.name}{user.email ? ` · ${user.email}` : ""}</option>)}</select><ChevronDown size={16}/></div>
-            {gaugeUserId && <>
-              <label className="input-label">Target amount</label>
-              <input className="text-input" type="number" step="0.01" min="0" value={targetForm.newTarget} onChange={e => setTargetForm({ ...targetForm, newTarget: e.target.value })}/>
-              <FundingCurrency id="target-currency" value={targetForm.currency} onChange={c => setTargetForm({ ...targetForm, currency: c })} amounts={[{ value: targetForm.newTarget }]} rates={fx?.rates ?? null} status={fx?.status ?? "live"}/>
-              <label className="input-label">Trade progress (%)</label>
-              <input className="text-input" type="number" step="1" min="0" max="100" placeholder="e.g. 65" value={targetForm.newProgress} onChange={e => setTargetForm({ ...targetForm, newProgress: e.target.value })}/>
-              <label className="input-label">Signal strength (%)</label>
-              <input className="text-input" type="number" step="1" min="0" max="100" value={targetForm.signalStrength} onChange={e => setTargetForm({ ...targetForm, signalStrength: e.target.value })}/>
-              <button className="primary-btn full-btn" disabled={targetBusy} style={{ marginTop: 14 }}><Target size={15}/> {targetBusy ? "Saving…" : "Save gauge settings"}</button>
-            </>}
-          </form>
         </section>}
 
         {tab === "notifications" && (() => {
@@ -1102,7 +1086,7 @@ function AdminPageInner() {
           </section>;
         })()}
 
-        {tab === "users" && !selectedUserId && <>
+        {tab === "users" && !selectedUserId && <div className="admin-manage-users">
           <div className="admin-filter-row" style={{ marginBottom: 16, justifyContent: "space-between" }}>
             <div className="top-search" style={{ width: 280 }}><Search size={17}/><input placeholder="Search by name or email…" value={userSearch} onChange={e => setUserSearch(e.target.value)}/></div>
             <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
@@ -1138,9 +1122,9 @@ function AdminPageInner() {
               </tr>)}
             </tbody></table>{userRows.length === 0 && !usersLoading && <div className="empty-state"><span className="empty-icon"><UsersRound size={27}/></span><h3>No users found</h3><p>Try a different search, or add a new user above.</p></div>}</div>
           </section>
-        </>}
+        </div>}
 
-        {tab === "users" && selectedUserId && <>
+        {tab === "users" && selectedUserId && <div className="admin-manage-users">
           <button className="outline-btn small" onClick={closeUser} style={{ marginBottom: 16 }}><ArrowLeft size={14}/> Back to all users</button>
           {userDetailLoading && !userDetail ? <div className="no-results">Loading user…</div> : userDetail && <>
             <div className="panel admin-panel" style={{ padding: 20, marginBottom: 18, display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
@@ -1167,7 +1151,7 @@ function AdminPageInner() {
 
             <div className="admin-accounts-layout">
               <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-                <section className="panel admin-panel">
+                <section className="panel admin-panel admin-profile-card">
                   <SectionHeadSimple title="Profile" subtitle="Name, email, and role"/>
                   <form className="admin-account-form" onSubmit={saveUserProfile}>
                     <label className="input-label">Full name</label><input className="text-input" value={editUserForm.name} onChange={e => setEditUserForm({ ...editUserForm, name: e.target.value })} maxLength={80}/>
@@ -1221,6 +1205,32 @@ function AdminPageInner() {
                     <input className="text-input" placeholder="e.g. Copy trading gains, bonus profit..." value={profitForm.note} onChange={e => setProfitForm({ ...profitForm, note: e.target.value })} maxLength={300}/>
                     <button className="primary-btn full-btn" disabled={profitBusy} style={{ marginTop: 14 }}><TrendingUp size={15}/> {profitBusy ? "Saving..." : "Update profits"}</button>
                   </form>
+                </section>
+
+                <section className="panel admin-panel admin-user-gauges-card">
+                  <SectionHeadSimple title="Dashboard gauges" subtitle="Adjust the dashboard values for this user. Preview changes before saving; these settings do not change account funds."/>
+                  <div className="admin-account-form admin-gauge-controls">
+                    <div className="admin-gauge-control">
+                      <label className="input-label gauge-admin-label" htmlFor="gauge-target">Target amount · {targetForm.currency}</label>
+                      <input id="gauge-target" className="text-input" type="number" min="0" max="100000000" step="0.01" value={targetForm.newTarget} onChange={e => setTargetForm({ ...targetForm, newTarget: e.target.value })}/>
+                      <FundingCurrency id="target-currency" value={targetForm.currency} onChange={c => setTargetForm({ ...targetForm, currency: c })} amounts={[{ value: targetForm.newTarget }]} rates={fx?.rates ?? null} status={fx?.status ?? "live"}/>
+                      {previewUser && <div className="admin-gauge-preview"><div className="admin-gauge-preview-heading"><strong>Live user preview</strong><span>Target amount</span></div><StatisticsGauges user={previewUser} money={previewMoney} onlyGauge="target" hideHeading/></div>}
+                      <input className="admin-gauge-slider target-amount-slider" aria-label="Target amount slider" type="range" min="0" max="500000" step="100" value={Math.min(500000, Number(targetForm.newTarget) || 0)} onChange={e => setTargetForm({ ...targetForm, newTarget: e.target.value })}/>
+                      <button type="button" className="outline-btn" disabled={targetBusy !== null} onClick={() => void saveGauge("target")}><Target size={14}/>{targetBusy === "target" ? "Saving…" : "Save target amount"}</button>
+                    </div>
+                    <div className="admin-gauge-control">
+                      <label className="input-label gauge-admin-label" htmlFor="gauge-progress">Trade progress <strong>{Number(targetForm.newProgress || 0)}%</strong></label>
+                      {previewUser && <div className="admin-gauge-preview"><div className="admin-gauge-preview-heading"><strong>Live user preview</strong><span>Trade progress</span></div><StatisticsGauges user={previewUser} money={previewMoney} onlyGauge="progress" hideHeading/></div>}
+                      <input id="gauge-progress" className="admin-gauge-slider" aria-label="Trade progress" type="range" min="0" max="100" step="1" value={Math.max(0, Math.min(100, Number(targetForm.newProgress) || 0))} onChange={e => setTargetForm({ ...targetForm, newProgress: e.target.value })}/>
+                      <button type="button" className="outline-btn" disabled={targetBusy !== null} onClick={() => void saveGauge("progress")}><Target size={14}/>{targetBusy === "progress" ? "Saving…" : "Save trade progress"}</button>
+                    </div>
+                    <div className="admin-gauge-control">
+                      <label className="input-label gauge-admin-label" htmlFor="gauge-signal">Signal strength <strong>{Number(targetForm.signalStrength || 0)}%</strong></label>
+                      {previewUser && <div className="admin-gauge-preview"><div className="admin-gauge-preview-heading"><strong>Live user preview</strong><span>Signal strength</span></div><StatisticsGauges user={previewUser} money={previewMoney} onlyGauge="signal" hideHeading/></div>}
+                      <input id="gauge-signal" className="admin-gauge-slider signal-slider" aria-label="Signal strength" type="range" min="0" max="100" step="1" value={Math.max(0, Math.min(100, Number(targetForm.signalStrength) || 0))} onChange={e => setTargetForm({ ...targetForm, signalStrength: e.target.value })}/>
+                      <button type="button" className="outline-btn" disabled={targetBusy !== null} onClick={() => void saveGauge("signal")}><Target size={14}/>{targetBusy === "signal" ? "Saving…" : "Save signal strength"}</button>
+                    </div>
+                  </div>
                 </section>
 
                 <section className="panel admin-panel">
@@ -1311,14 +1321,14 @@ function AdminPageInner() {
                   </div>
                 </section>
 
-                <section className="panel admin-panel" style={{ marginBottom: 18, borderColor: "#ef4444" }}>
+                <section className="panel admin-panel admin-delete-user-card">
   <SectionHeadSimple
     title="Delete account"
     subtitle="Permanently remove this account and all of its data"
   />
   <button
     type="button"
-    className="primary-btn full-btn reject-btn"
+    className="primary-btn full-btn admin-delete-user-button"
     onClick={deleteUser}
   >
     Delete account
@@ -1327,7 +1337,7 @@ function AdminPageInner() {
               </div>
             </div>
           </>}
-        </>}
+        </div>}
 
         {tab === "deposits" && <section className="panel admin-panel">
           <div className="section-head">

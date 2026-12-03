@@ -3,17 +3,22 @@ import { useLanguage } from "@/components/i18n-provider";
 import { MoreHorizontal } from "lucide-react";
 
 type StatisticsUser = { signalStrength: number; targetProgressPercent: number; targetBalance: number; profitBalance: number };
-export function StatisticsGauges({ user, money, hideBalance = false, onlySignal = false }: { user: StatisticsUser; money: (value: number) => string; hideBalance?: boolean; onlySignal?: boolean }) {
+export function StatisticsGauges({ user, money, hideBalance = false, onlySignal = false, onlyGauge, hideHeading = false }: { user: StatisticsUser; money: (value: number) => string; hideBalance?: boolean; onlySignal?: boolean; onlyGauge?: "signal" | "progress" | "target"; hideHeading?: boolean }) {
   const { t } = useLanguage();
   return (
-        <section className="panel statistics-panel" aria-label={t("Statistics")}>
-          <div className="section-head"><h2>{t("Statistics")}</h2></div>
+        <section className={`panel statistics-panel${hideHeading ? " gauge-preview-compact" : ""}`} aria-label={t("Statistics")}>
+          {!hideHeading && <div className="section-head"><h2>{t("Statistics")}</h2></div>}
           <div className={`dashboard-gauges${onlySignal ? " signal-only" : ""}`}>
           {[
             { label: "Signal strength", value: Math.max(0, Math.min(100, user.signalStrength)), display: `${Math.round(user.signalStrength)}%` },
             { label: "Trade progress", value: Math.max(0, Math.min(100, user.targetProgressPercent)), display: `${Math.round(user.targetProgressPercent)}%` },
             { label: "Target amount", value: user.targetBalance > 0 ? Math.max(0, Math.min(100, user.profitBalance / user.targetBalance * 100)) : 0, display: money(user.targetBalance) },
-          ].filter(gauge => !onlySignal || gauge.label === "Signal strength").map(gauge => {
+          ].filter(gauge => {
+            if (onlyGauge === "signal" || onlySignal) return gauge.label === "Signal strength";
+            if (onlyGauge === "progress") return gauge.label === "Trade progress";
+            if (onlyGauge === "target") return gauge.label === "Target amount";
+            return true;
+          }).map(gauge => {
             const level = Math.max(1, Math.min(7, Math.floor(gauge.value / 100 * 7) + 1));
             const levelColors = ["#ef4444", "#f97316", "#eab308", "#a3b52b", "#86efac", "#22c55e", "#166534"];
             const levelRatings = ["Weak", "Fair", "Moderate", "Average", "Good", "Strong", "Excellent"];

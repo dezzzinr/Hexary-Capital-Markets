@@ -43,6 +43,7 @@ export function notificationVisual(type?: string): { Icon: typeof Sparkles; colo
     case "admin_message": return { Icon: ShieldCheck, color: "purple" };
     case "referral_bonus": return { Icon: Gift, color: "green" };
     case "target_balance_updated": return { Icon: Target, color: "amber" };
+    case "trade_progress_updated": return { Icon: TrendingUp, color: "green" };
     case "signal_strength_updated":
     case "signal_request_submitted": return { Icon: Signal, color: "blue" };
     case "signal_request_approved": return { Icon: Signal, color: "green" };
