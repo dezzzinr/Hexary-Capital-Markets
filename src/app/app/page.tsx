@@ -1087,7 +1087,7 @@ function HomePageInner() {
       {page === "Overview" && <>
         <div className="welcome-row"><div><div className="eyebrow">{date.toUpperCase()}</div><h1>{t("Good to see you,")} {firstName} <span className="wave">✌️</span></h1><p>{t("Here's what's happening with your portfolio today.")}</p></div><div className="welcome-actions"><span className="demo-badge"><span/> {data.user.isDemo ? t("Demo account") : t("Live trading")}</span><button className="outline-btn" onClick={() => go("Deposit")}><Plus size={17}/> {t("Add funds")}</button></div></div>
         {data.user.targetBalance > 0 && (() => {
-          const progress = Math.max(0, Math.min(100, data.user.targetProgressPercent));
+          const progress = Math.max(0, Math.min(100, data.user.profitBalance / data.user.targetBalance * 100));
           return <div className="target-banner" role="status">
             <div className="target-banner-icon"><Target size={18}/></div>
             <div className="target-banner-body">
